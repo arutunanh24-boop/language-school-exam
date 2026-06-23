@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет - LinguaBridge</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="alerts" class="alerts-area"></div>
+
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.html">
+                <span class="brand-logo">LB</span>
+                LinguaBridge
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="main-nav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.html#courses">Курсы</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.html#tutors">Репетиторы</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="account.html">Личный кабинет</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contacts">Контакты</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="api-key-strip border-bottom">
+        <div class="container py-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-12 col-lg-4">
+                    <strong>API key для заявок</strong>
+                    <span class="text-muted small d-block">Нужен для просмотра, изменения и удаления заявок.</span>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <input class="form-control" id="api-key" type="text" placeholder="Вставьте API key из СДО">
+                </div>
+                <div class="col-12 col-lg-2 d-grid">
+                    <button class="btn btn-outline-success" id="save-api-key" type="button">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="section-space">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+                <div>
+                    <p class="section-label">Личный кабинет</p>
+                    <h1 class="fw-bold mb-0">История заявок</h1>
+                </div>
+                <div class="d-flex gap-2 align-items-start">
+                    <a class="btn btn-outline-success" href="index.html#courses">Новая заявка</a>
+                    <button class="btn btn-success" id="reload-orders" type="button">Обновить</button>
+                </div>
+            </div>
+
+            <div class="table-responsive data-panel">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Курс или репетитор</th>
+                            <th>Дата занятия</th>
+                            <th>Стоимость</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-body">
+                        <tr><td colspan="5" class="text-center py-5">Загружаем заявки...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="d-flex justify-content-center mt-4" id="orders-pagination" aria-label="Пагинация заявок"></nav>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-4" id="contacts">
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <strong>LinguaBridge</strong>
+                    <p class="mb-0 text-white-50">Москва, ул. Академическая, 15</p>
+                </div>
+                <div class="col-12 col-md-6 text-md-end">
+                    <a class="footer-link" href="tel:+70000000000">+7-000-000-00-00</a>
+                    <a class="footer-link" href="mailto:hello@linguabridge.ru">hello@linguabridge.ru</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="details-modal" tabindex="-1" role="dialog" aria-labelledby="details-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-4" id="details-modal-title">Просмотр заявки</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body" id="details-body"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-success" type="button" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="delete-modal" tabindex="-1" role="dialog" aria-labelledby="delete-modal-title" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-4" id="delete-modal-title">Удаление заявки</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Вы уверены, что хотите удалить заявку?</p>
+                    <p class="fw-bold mb-0" id="delete-order-name"></p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Нет</button>
+                    <button class="btn btn-danger" id="confirm-delete" type="button">Да</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="order-modal" tabindex="-1" role="dialog" aria-labelledby="order-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <form class="modal-content" id="order-form">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-4" id="order-modal-title">Редактирование заявки</h2>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-selected-title">Курс или репетитор</label>
+                            <input class="form-control" id="order-selected-title" type="text" readonly>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-selected-teacher">Преподаватель</label>
+                            <input class="form-control" id="order-selected-teacher" type="text" readonly>
+                        </div>
+                        <div class="col-12 col-md-6" id="course-date-group">
+                            <label class="form-label" for="order-course-date">Дата начала курса</label>
+                            <select class="form-select" id="order-course-date"></select>
+                        </div>
+                        <div class="col-12 col-md-6 d-none" id="tutor-date-group">
+                            <label class="form-label" for="order-tutor-date">Дата занятия</label>
+                            <input class="form-control" id="order-tutor-date" type="date">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-time">Время занятия</label>
+                            <select class="form-select" id="order-time" required>
+                                <option value="">Выберите время</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6" id="course-duration-group">
+                            <label class="form-label" for="order-duration-info">Продолжительность курса</label>
+                            <input class="form-control" id="order-duration-info" type="text" readonly>
+                        </div>
+                        <div class="col-12 col-md-6 d-none" id="tutor-duration-group">
+                            <label class="form-label" for="order-duration">Продолжительность, часов</label>
+                            <input class="form-control" id="order-duration" type="number" min="1" max="40" value="1">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-persons">Количество студентов</label>
+                            <input class="form-control" id="order-persons" type="number" min="1" max="20" value="1" required>
+                        </div>
+                        <div class="col-12">
+                            <p class="fw-bold mb-2">Автоматические параметры</p>
+                            <div class="d-flex flex-wrap gap-2" id="auto-options"></div>
+                        </div>
+                        <div class="col-12">
+                            <p class="fw-bold mb-2">Дополнительные параметры обучения</p>
+                            <div class="row g-2">
+                                <div class="col-12 col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="option-supplementary" type="checkbox" data-order-option="supplementary">
+                                        <label class="form-check-label" for="option-supplementary">Дополнительные материалы</label>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="option-personalized" type="checkbox" data-order-option="personalized">
+                                        <label class="form-check-label" for="option-personalized">Индивидуальные занятия</label>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="option-excursions" type="checkbox" data-order-option="excursions">
+                                        <label class="form-check-label" for="option-excursions">Культурные экскурсии</label>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="option-assessment" type="checkbox" data-order-option="assessment">
+                                        <label class="form-check-label" for="option-assessment">Оценка уровня</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" id="option-interactive" type="checkbox" data-order-option="interactive">
+                                        <label class="form-check-label" for="option-interactive">Интерактивная онлайн-платформа</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="total-box">
+                                <span>Стоимость заявки</span>
+                                <strong id="order-total-price">0 ₽</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Отмена</button>
+                    <button class="btn btn-success" id="order-save" type="submit">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="exam-api.js"></script>
+    <script src="order-modal.js"></script>
+    <script src="account.js"></script>
+</body>
+</html>
